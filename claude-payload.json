@@ -1,0 +1,4 @@
+{
+  "prompt": "Hello, Claude! How are you?",
+  "max_tokens_to_sample": 100
+}
