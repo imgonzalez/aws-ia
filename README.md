@@ -1,5 +1,25 @@
 # AWS Bedrock & Claude 4 Model Access: Terminal Commands
 
+## Table of Contents
+- [Prerequisites](#prerequisites)
+- [Updating AWS CLI to the Latest Version](#updating-aws-cli-to-the-latest-version)
+- [Testing Access to Claude 4 via AWS CLI](#testing-access-to-claude-4-via-aws-cli)
+- [Troubleshooting](#troubleshooting)
+- [Model Reference](#model-reference)
+- [Quickstart: Strands Agents](#quickstart-strands-agents)
+- [Strands Agents Setup & Testing](#strands-agents-setup--testing)
+  - [Prerequisites](#prerequisites-1)
+  - [Installation](#installation)
+  - [Basic Agent Example](#basic-agent-example)
+  - [Advanced Agent with Tools](#advanced-agent-with-tools)
+  - [Available Tools](#available-tools)
+  - [Model Configuration](#model-configuration)
+  - [Troubleshooting](#troubleshooting-1)
+  - [Project Structure](#project-structure)
+  - [Requirements File](#requirements-file)
+
+---
+
 This project demonstrates how to access and test Anthropic's Claude 4 (and other models) using the AWS CLI and Amazon Bedrock.
 
 ## Prerequisites
@@ -215,6 +235,158 @@ You can capture streaming events using async iterators or callback handlers. See
 - [Operating Agents in Production](https://strandsagents.com/latest/documentation/docs/user-guide/deploy/operating-agents-in-production/)
 
 For full details, visit the [Strands Agents Quickstart](https://strandsagents.com/latest/documentation/docs/user-guide/quickstart/).
+
+---
+
+## Strands Agents Setup & Testing
+
+This section provides setup instructions and examples for using Strands Agents with AWS Bedrock models.
+
+### Prerequisites
+- Python 3.10+ installed
+- Virtual environment activated
+- AWS credentials configured with Bedrock permissions
+- Access to Amazon Nova models in AWS Bedrock
+
+### Installation
+
+Create and activate a virtual environment:
+```bash
+python -m venv .venv
+source .venv/bin/activate  # On macOS/Linux
+```
+
+Install the required Strands packages:
+```bash
+pip install strands-agents strands-agents-tools strands-agents-builder
+```
+
+### Basic Agent Example
+
+Create a simple agent (`agent.py`):
+```python
+from strands import Agent
+from strands.models import BedrockModel
+
+# Create a Bedrock model instance for Nova Micro
+bedrock_model = BedrockModel(
+    model_id="amazon.nova-micro-v1:0",
+    region_name="us-east-1"
+)
+
+# Create an agent with the Nova model
+agent = Agent(model=bedrock_model)
+
+# Ask the agent a question
+agent("Tell me about agentic AI")
+```
+
+Run the agent:
+```bash
+python -u agent.py
+```
+
+### Advanced Agent with Tools
+
+Create an advanced agent with multiple tools (`advanced_agent.py`):
+```python
+from strands import Agent, tool
+from strands.models import BedrockModel
+from strands_tools import calculator, current_time, python_repl
+
+@tool
+def letter_counter(word: str, letter: str) -> int:
+    """
+    Count occurrences of a specific letter in a word.
+    """
+    if not isinstance(word, str) or not isinstance(letter, str):
+        return 0
+    if len(letter) != 1:
+        raise ValueError("The 'letter' parameter must be a single character")
+    return word.lower().count(letter.lower())
+
+# Create a Bedrock model instance for Nova Micro
+bedrock_model = BedrockModel(
+    model_id="amazon.nova-micro-v1:0",
+    region_name="us-east-1"
+)
+
+# Create an agent with tools
+agent = Agent(
+    model=bedrock_model,
+    tools=[calculator, current_time, python_repl, letter_counter]
+)
+
+message = """
+I have 4 requests:
+1. What is the time right now?
+2. Calculate 3111696 / 74088
+3. Tell me how many letter R's are in the word 'strawberry' 🍓
+4. Output a script that does what we just spoke about!
+   Use your python tools to confirm that the script works before outputting it
+"""
+
+agent(message)
+```
+
+Run the advanced agent:
+```bash
+python -u advanced_agent.py
+```
+
+### Available Tools
+
+The `strands-agents-tools` package includes:
+- `calculator` - Mathematical calculations
+- `current_time` - Get current date/time
+- `python_repl` - Execute Python code
+- `markdownify` - Convert HTML to Markdown
+- `readabilipy` - Extract readable content from web pages
+- `slack_bolt` - Slack integration
+- `sympy` - Symbolic mathematics
+- `pillow` - Image processing
+
+### Model Configuration
+
+You can specify different Nova models:
+```python
+# Nova Micro (fastest, most cost-effective)
+bedrock_model = BedrockModel(model_id="amazon.nova-micro-v1:0", region_name="us-east-1")
+
+# Nova Lite (balanced performance)
+bedrock_model = BedrockModel(model_id="amazon.nova-lite-v1:0", region_name="us-east-1")
+
+# Nova Pro (higher capability)
+bedrock_model = BedrockModel(model_id="amazon.nova-pro-v1:0", region_name="us-east-1")
+```
+
+### Troubleshooting
+
+**Permission Errors**: Ensure your AWS role has the following permissions:
+- `bedrock:InvokeModel`
+- `bedrock:InvokeModelWithResponseStream`
+
+**Model Access**: Request access to Nova models in the AWS Bedrock console if you get "Model not found" errors.
+
+**Region Issues**: Ensure you're using the correct region where your models are available (typically `us-east-1`).
+
+### Project Structure
+```
+your-project/
+├── .venv/                 # Virtual environment
+├── agent.py              # Basic agent example
+├── advanced_agent.py     # Advanced agent with tools
+├── requirements.txt      # Python dependencies
+└── README.md            # This file
+```
+
+### Requirements File
+Create a `requirements.txt` with:
+```
+strands-agents>=1.0.0
+strands-agents-tools>=0.2.0
+strands-agents-builder>=0.1.0
+```
 
 
 
