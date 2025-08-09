@@ -45,8 +45,35 @@ aws bedrock-runtime invoke-model \
   --content-type application/json \
   --output response.json
 ```
+Run the following command to send a prompt to the NOVA MICRO model:
 
-- The `--output response.json` parameter is required to save the model's response to a file.
+```bash
+aws bedrock-runtime invoke-model \
+  --model-id amazon.nova-micro-v1:0 \
+  --body fileb://nova-payload.json \
+  --region us-east-1 \
+  --content-type application/json \
+  response.json
+```
+
+**Note**: Nova models use a different payload format than Claude. Create `nova-payload.json` with:
+
+```json
+{
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "text": "Hello, Nova! How are you?"
+        }
+      ]
+    }
+  ]
+}
+```
+
+- The `response.json` parameter is required to save the model's response to a file.
 - You can view the output with:
 
 ```bash

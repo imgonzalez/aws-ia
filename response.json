@@ -1,0 +1,20 @@
+{
+    "output": {
+        "message": {
+            "content": [
+                {
+                    "text": "Hello! I'm here and ready to assist you with any questions or tasks you have. How can I help you today? Whether you need information, advice, or just someone to chat with, I'm all ears!"
+                }
+            ],
+            "role": "assistant"
+        }
+    },
+    "stopReason": "end_turn",
+    "usage": {
+        "inputTokens": 8,
+        "outputTokens": 46,
+        "totalTokens": 54,
+        "cacheReadInputTokenCount": 0,
+        "cacheWriteInputTokenCount": 0
+    }
+}
